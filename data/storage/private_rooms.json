@@ -1,0 +1,26 @@
+{
+    "869856343195000842": {
+        "owner_id": 869856343195000842,
+        "voice_channel_id": null,
+        "created": false,
+        "created_at": 1784878535,
+        "name": "🔒・Комната ! ZaNnッ",
+        "limit": 10,
+        "locked": false,
+        "allowed_users": [],
+        "recent_users": {},
+        "activity": 11800
+    },
+    "1333506167078387715": {
+        "owner_id": 1333506167078387715,
+        "voice_channel_id": null,
+        "created": false,
+        "created_at": 1784878536,
+        "name": "🔒・Комната 𓆩 𓆪",
+        "limit": 10,
+        "locked": true,
+        "allowed_users": [],
+        "recent_users": {},
+        "activity": 1055
+    }
+}
