@@ -82,7 +82,7 @@ class RenameRoomModal(discord.ui.Modal):
 
             # меняем название в Discord
             await channel.edit(
-                name=f"🔒・Комната {name}",
+                name=f"{name}",
                 reason="Изменение названия приватной комнаты"
             )
 
@@ -90,7 +90,7 @@ class RenameRoomModal(discord.ui.Modal):
             # сохраняем в JSON
             PrivateRoomStorage.update(
                 self.owner_id,
-                name=f"🔒・Комната {name}"
+                name=f"{name}"
             )
 
 
