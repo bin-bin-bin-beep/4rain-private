@@ -60,7 +60,7 @@ async def ensure_private_room(
             )
 
         channel = await guild.create_voice_channel(
-            name=f"🔒・Комната {member.display_name}",
+            name=room["name"] if room.get("name") else f"🔒・Комната {member.display_name}",
             category=category,
             user_limit=10,
             overwrites=overwrites
@@ -71,7 +71,7 @@ async def ensure_private_room(
             voice_channel_id=channel.id,
             created=True,
             created_at=int(channel.created_at.timestamp()),
-            name=f"🔒・Комната {member.display_name}",
+            name=room["name"] if room.get("name") else f"🔒・Комната {member.display_name}",
             limit=10,
             locked=False
         )
@@ -110,22 +110,16 @@ async def ensure_private_room(
             discord.ui.TextDisplay(
                 f"**Владелец**\n"
                 f"> {member.mention}\n\n"
-
                 f"**Время создания комнаты**\n"
                 f"> <t:{room['created_at']}:F>\n\n"
-
                 f"**Название комнаты**\n"
                 f"> {room['name']}\n\n"
-
                 f"**Лимит пользователей**\n"
                 f"> {room['limit']}\n\n"
-
                 f"**Состояние комнаты**\n"
                 f"> {'Закрыта' if room['locked'] else 'Открыта'}\n\n"
-
                 f"**Пользователи, которым разрешён вход**\n"
                 f"{allowed_text}\n\n"
-
                 f"**Активность комнаты**\n"
                 f"> {format_activity(room['activity'])}"
             )
