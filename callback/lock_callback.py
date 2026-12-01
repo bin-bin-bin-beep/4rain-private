@@ -5,7 +5,7 @@ from utils.private_room import ensure_private_room
 
 from data.storage.private_room_storage import PrivateRoomStorage
 
-from config import UNVERIFY_ROLE_ID
+from config import UNVERIFY_ROLE_ID, PRIVATE_ROOM_VIEW_ONLY_ROLE_ID
 
 async def lock_callback(
     interaction: discord.Interaction
@@ -62,13 +62,13 @@ async def lock_callback(
                 speak=True
             )
 
-        unverify_role = interaction.guild.get_role(UNVERIFY_ROLE_ID)
-
-        if unverify_role:
-            overwrites[unverify_role] = discord.PermissionOverwrite(
-                view_channel=True,
-                connect=False
-            )
+        for role_id in (UNVERIFY_ROLE_ID, PRIVATE_ROOM_VIEW_ONLY_ROLE_ID):
+            role = interaction.guild.get_role(role_id)
+            if role:
+                overwrites[role] = discord.PermissionOverwrite(
+                    view_channel=True,
+                    connect=False
+                )
 
         # Разрешаем пользователям из allowed_users
         for user_id in room["allowed_users"]:

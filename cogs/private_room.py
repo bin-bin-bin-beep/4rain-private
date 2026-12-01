@@ -10,7 +10,7 @@ from data.storage.private_room_storage import PrivateRoomStorage
 
 from data.storage.private_room_mute_storage import PrivateRoomMuteStorage
 
-from config import CREATE_PRIVATE_ROOM_ID_CHANNEL
+from config import CREATE_PRIVATE_ROOM_ID_CHANNEL, PRIVATE_ROOM_VIEW_ONLY_ROLE_ID
 
 from utils.private_room import ensure_private_room
 
@@ -26,6 +26,36 @@ class PrivateRoom(commands.Cog):
         self.delete_tasks: dict[int, asyncio.Task] = {}
 
         self.activity_loop.start()
+
+    @commands.Cog.listener()
+    async def on_ready(self):
+        # Update existing rooms as well as rooms created after this change.
+        for room in PrivateRoomStorage.all().values():
+            if not room.get("created") or not room.get("voice_channel_id"):
+                continue
+
+            channel = self.bot.get_channel(room["voice_channel_id"])
+            if not isinstance(channel, discord.VoiceChannel):
+                continue
+
+            role = channel.guild.get_role(PRIVATE_ROOM_VIEW_ONLY_ROLE_ID)
+            if role is None:
+                continue
+
+            overwrite = channel.overwrites_for(role)
+            if overwrite.view_channel is True and overwrite.connect is False:
+                continue
+
+            overwrite.view_channel = True
+            overwrite.connect = False
+            try:
+                await channel.set_permissions(
+                    role,
+                    overwrite=overwrite,
+                    reason="Обновление прав просмотра приватной комнаты"
+                )
+            except discord.HTTPException:
+                traceback.print_exc()
 
     def cog_unload(self):
 

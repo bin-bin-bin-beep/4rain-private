@@ -3,7 +3,7 @@ import traceback
 
 from data.storage.private_room_storage import PrivateRoomStorage
 
-from config import PRIVATE_CATEGORY_ID, UNVERIFY_ROLE_ID
+from config import PRIVATE_CATEGORY_ID, UNVERIFY_ROLE_ID, PRIVATE_ROOM_VIEW_ONLY_ROLE_ID
 
 from utils.time_format import format_activity
 
@@ -38,8 +38,6 @@ async def ensure_private_room(
 
             return None
 
-        unverify_role = guild.get_role(UNVERIFY_ROLE_ID)
-
         overwrites = {
             guild.default_role: discord.PermissionOverwrite(
                 connect=True,
@@ -53,11 +51,13 @@ async def ensure_private_room(
             )
         }
 
-        if unverify_role:
-            overwrites[unverify_role] = discord.PermissionOverwrite(
-                view_channel=True,
-                connect=False
-            )
+        for role_id in (UNVERIFY_ROLE_ID, PRIVATE_ROOM_VIEW_ONLY_ROLE_ID):
+            role = guild.get_role(role_id)
+            if role:
+                overwrites[role] = discord.PermissionOverwrite(
+                    view_channel=True,
+                    connect=False
+                )
 
         channel = await guild.create_voice_channel(
             name=room["name"] if room.get("name") else f"🔒・Комната {member.display_name}",
